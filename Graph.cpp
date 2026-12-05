@@ -31,17 +31,17 @@ double NodeInfo::derive() {
 }
 
 bool NodeInfo::operator==(const NodeInfo& other) {
-    return (this->preActivationValue == other.preActivationValue) && 
-           (this->postActivationValue == other.postActivationValue) && 
+    return (this->preActivationValue == other.preActivationValue) &&
+           (this->postActivationValue == other.postActivationValue) &&
            (this->activationFunction == other.activationFunction) &&
            (this->bias == other.bias) &&
            (this->activationDerivative == other.activationDerivative);
 }
 
 std::ostream& operator<<(std::ostream& out, const NodeInfo& n) {
-    out << "bias: " << n.bias << 
-           " preActivationValue: " << n.preActivationValue << 
-           " postActivationValue: " << n.postActivationValue << 
+    out << "bias: " << n.bias <<
+           " preActivationValue: " << n.preActivationValue <<
+           " postActivationValue: " << n.postActivationValue <<
            " activationFunction: " << getActivationIdentifier(n.activationFunction) <<
            " activationDerivative: " << getActivationIdentifier(n.activationDerivative) << endl;
     return out;
@@ -68,14 +68,14 @@ bool Connection::operator<(const Connection& other) {
 }
 
 bool Connection::operator==(const Connection& other) {
-    return (this->dest == other.dest) && 
-           (this->source == other.source) && 
+    return (this->dest == other.dest) &&
+           (this->source == other.source) &&
            (this->weight == other.weight);
 }
 
 std::ostream& operator<<(std::ostream& out, const Connection& c) {
-    out << "source: " << c.source << 
-           " dest: " << c.dest << 
+    out << "source: " << c.source <<
+           " dest: " << c.dest <<
            " weight: " << c.weight << endl;
     return out;
 }
@@ -91,36 +91,49 @@ std::ostream& operator<<(std::ostream& out, const Connection& c) {
 
 // STUDENT TODO: IMPLEMENT
 void Graph::updateNode(int id, NodeInfo n) {
-    if (/* id is out of bounds — check if id is a valid index into nodes */ true) {
+    if (id < 0 || id >= nodes.size()) {
         cout << "Attempting to update node with id: " << id << " but node does not exist" << endl;
         return;
     }
 
-    return; //stub
+    NodeInfo* newNode = new NodeInfo(n);
+    delete nodes[id];
+    nodes[id] = newNode;
+
 }
 
 // STUDENT TODO: IMPLEMENT
 NodeInfo* Graph::getNode(int id) const {
-    return nullptr; //stub
+    return nodes[id];
 }
 
 // STUDENT TODO: IMPLEMENT
 void Graph::updateConnection(int v, int u, double w) {
-    if (/* v is out of bounds — check if v is a valid index into nodes */ true) {
+    if (v < 0 || v >= nodes.size()) {
         cerr << "Attempting to update connection between " << v << " and " << u << " with weight " << w << " but " << v << " does not exist" << endl;
         exit(1);
     }
-    if (/* u is out of bounds — check if u is a valid index into nodes */ true) {
+    if (u < 0 || u >= nodes.size()) {
         cerr << "Attempting to update connection between " << v << " and " << u << " with weight " << w << " but " << u << " does not exist" << endl;
         exit(1);
     }
+      if (!adjacencyList[v].count(u)) {
+        adjacencyList[v][u] = Connection(v, u, w);
+      } else {
+        adjacencyList[v][u].weight = w;
+      }
+      //No...
 
-    return; //stub
 }
 
 // STUDENT TODO: IMPLEMENT
 void Graph::clear() {
-    return; //stub
+  for (int i = 0; i < nodes.size(); i++) {
+      delete nodes[i];
+  }
+
+  nodes.clear();
+  //
 }
 
 
@@ -183,14 +196,14 @@ ostream& operator<<(ostream& out, const Graph& g) {
         if (i == g.nodes.size()-1) {
             end = "";
         }
-        out << "node " << i 
+        out << "node " << i
             << ": (z=" << g.nodes.at(i)->preActivationValue << "\t"\
             << ", a=" << g.nodes.at(i)->postActivationValue << "\t"
             << ", bias=" << g.nodes.at(i)->bias << "\t"
             << ", activation=" << getActivationIdentifier(g.nodes.at(i)->activationFunction) << ")" << end;
     }
 
-    // take the console output starting from digraph G {...} (to the last bracket) and paste it here: 
+    // take the console output starting from digraph G {...} (to the last bracket) and paste it here:
     // https://dreampuf.github.io/GraphvizOnline/#digraph%20G%20%7B%0A%0A%20%20subgraph%20cluster_0%20%7B%0A%20%20%20%20style%3Dfilled%3B%0A%20%20%20%20color%3Dlightgrey%3B%0A%20%20%20%20node%20%5Bstyle%3Dfilled%2Ccolor%3Dwhite%5D%3B%0A%20%20%20%20a0%20-%3E%20a1%20-%3E%20a2%20-%3E%20a3%3B%0A%20%20%20%20label%20%3D%20%22process%20%231%22%3B%0A%20%20%7D%0A%0A%20%20subgraph%20cluster_1%20%7B%0A%20%20%20%20node%20%5Bstyle%3Dfilled%5D%3B%0A%20%20%20%20b0%20-%3E%20b1%20-%3E%20b2%20-%3E%20b3%3B%0A%20%20%20%20label%20%3D%20%22process%20%232%22%3B%0A%20%20%20%20color%3Dblue%0A%20%20%7D%0A%20%20start%20-%3E%20a0%3B%0A%20%20start%20-%3E%20b0%3B%0A%20%20a1%20-%3E%20b3%3B%0A%20%20b2%20-%3E%20a3%3B%0A%20%20a3%20-%3E%20a0%3B%0A%20%20a3%20-%3E%20end%3B%0A%20%20b3%20-%3E%20end%3B%0A%0A%20%20start%20%5Bshape%3DMdiamond%5D%3B%0A%20%20end%20%5Bshape%3DMsquare%5D%3B%0A%7D
     return out;
 }
